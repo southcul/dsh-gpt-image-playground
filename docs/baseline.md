@@ -1,4 +1,4 @@
-# 基线：插件 0.2.11 / 上游 v0.9.8
+# 基线：插件 0.2.12 / 上游 v0.9.9
 
 下次升级请**从这个版本继续**，不要回到 0.2.x 之前的手写 UI 版本。
 本文件是维护记录，不在 npm 包内（`files` 只收 `docs/**/*.png`）。
@@ -22,12 +22,12 @@
 
 | 项 | 值 |
 |---|---|
-| 插件版本 | `0.2.11` |
-| 内嵌上游构建 | **v0.9.8**（GitHub Pages 官方构建，`vendor-app/sw.js` 里 `CACHE_NAME = gpt-image-playground-v0.9.8`） |
-| `vendor-app` | 82 个文件 / 3.82 MB |
-| npm | `dsh-gpt-image-playground@0.2.11`（latest） |
+| 插件版本 | `0.2.12` |
+| 内嵌上游构建 | **v0.9.9**（GitHub Pages 官方构建，`vendor-app/sw.js` 里 `CACHE_NAME = gpt-image-playground-v0.9.9`） |
+| `vendor-app` | 82 个文件 / 3.89 MB |
+| npm | `dsh-gpt-image-playground@0.2.12`（latest） |
 | GitHub | 提交 `f2af27e`，Release `v0.2.7` |
-| 市场目录 | `dsh-plugin-catalog@2026.1105.15517` 收录，版本 `0.2.11`，分类 `vision` |
+| 市场目录 | `dsh-plugin-catalog@2026.1105.15517` 收录，版本 `0.2.12`，分类 `vision` |
 
 ## 二、对上游构建做的文件级改动（只有 3 条）
 
