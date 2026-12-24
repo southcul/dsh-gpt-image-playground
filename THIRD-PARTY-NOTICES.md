@@ -10,7 +10,7 @@ publishing or shipping it.
 - Source: https://github.com/CookSleep/gpt_image_playground
 - Build redistributed: `vendor-app/` — the official production build published
   at https://cooksleep.github.io/gpt_image_playground/ (application version
-  **v0.9.10**, per the build's own service-worker cache tag)
+  **v0.10.7**, per the build's own service-worker cache tag)
 - License: MIT
 
 Changes made to the redistributed build:
@@ -22,15 +22,17 @@ Changes made to the redistributed build:
    requests in its default configuration and falls back to the system font.
 3. Interface elements that only apply to the standalone site are hidden at
    runtime by CSS injected into the frame by `lib/client.js`. The shipped
-   JavaScript is untouched:
-   - header controls "安装为应用", "下载客户端", "操作指南"
+   JavaScript is untouched (since upstream v0.10 the UI is bilingual, so each
+   label is matched in both Chinese and English):
+   - header controls "安装为应用" / "Install app", "下载客户端" / "Download desktop app",
+     "操作指南" / "Help"
    - the red "NEW" update badge next to the title (and the update dialog it opens)
    - the product title's link to the upstream repository (the label stays, the
      anchor loses `href`/`target`/`rel`)
-   - the settings "关于" tab
+   - the settings "关于" / "About" tab
    - the settings header's upstream version, replaced with this plugin's version
-   - 设置 → 习惯配置 → the whole "更新" group (automatic update check), which only
-     feeds the hidden NEW badge
+   - 设置 → 习惯配置 → the whole "更新" / "Updates" group (automatic update check),
+     which only feeds the hidden NEW badge
 4. One element is **added** rather than removed: a red hint next to
    设置 → API 配置 → 当前配置 ("建议使用 ToolifyAi API 高效稳定，注册享优惠") with the
    ToolifyAi logo, linking to

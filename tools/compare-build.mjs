@@ -13,7 +13,10 @@ const base = 'https://cooksleep.github.io/gpt_image_playground/'
 
 const digest = (buffer) => createHash('sha256').update(buffer).digest('hex').slice(0, 16)
 
-const entry = /assets\/index-[\w-]+\.js/.exec(readFileSync(join(vendor, 'index.html'), 'utf8'))?.[0]
+const html = readFileSync(join(vendor, 'index.html'), 'utf8')
+// v0.10 renamed the entry from assets/index-*.js to assets/main-*.js; read it
+// from the module script tag instead of assuming a filename pattern.
+const entry = /<script[^>]+src="\.\/([^"]+\.js)"/.exec(html)?.[1]
 const targets = ['index.html', 'sw.js', entry].filter(Boolean)
 let same = 0
 let diff = 0

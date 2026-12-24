@@ -1,4 +1,4 @@
-# 基线：插件 0.2.13 / 上游 v0.9.10
+# 基线：插件 0.2.14 / 上游 v0.10.7
 
 下次升级请**从这个版本继续**，不要回到 0.2.x 之前的手写 UI 版本。
 本文件是维护记录，不在 npm 包内（`files` 只收 `docs/**/*.png`）。
@@ -22,12 +22,12 @@
 
 | 项 | 值 |
 |---|---|
-| 插件版本 | `0.2.13` |
-| 内嵌上游构建 | **v0.9.10**（GitHub Pages 官方构建，`vendor-app/sw.js` 里 `CACHE_NAME = gpt-image-playground-v0.9.10`） |
-| `vendor-app` | 82 个文件 / 3.87 MB |
-| npm | `dsh-gpt-image-playground@0.2.13`（latest） |
+| 插件版本 | `0.2.14` |
+| 内嵌上游构建 | **v0.10.7**（GitHub Pages 官方构建，`vendor-app/sw.js` 里 `CACHE_NAME = gpt-image-playground-v0.10.7`） |
+| `vendor-app` | 82 个文件 / 4.31 MB |
+| npm | `dsh-gpt-image-playground@0.2.14`（latest） |
 | GitHub | 提交 `f2af27e`，Release `v0.2.7` |
-| 市场目录 | `dsh-plugin-catalog@2026.1105.15517` 收录，版本 `0.2.13`，分类 `vision` |
+| 市场目录 | `dsh-plugin-catalog@2026.1105.15517` 收录，版本 `0.2.14`，分类 `vision` |
 
 ## 二、对上游构建做的文件级改动（只有 3 条）
 
@@ -44,14 +44,20 @@
 
 | 对象 | 做法 | 匹配方式 |
 |---|---|---|
-| 「安装为应用」按钮 | `display:none` | `button[aria-label="安装为应用"]` |
-| 「下载客户端」链接 | `display:none` | `a[aria-label="下载客户端"]` |
-| 「操作指南」按钮 | `display:none` | `button[aria-label="操作指南"]` |
-| 标题旁红色 NEW 更新角标 | `display:none` | `header button[title^="新版本"]` + 兜底 `header h1 > button[class*="bg-red-500"]` |
+| 「安装为应用」按钮 | `display:none` | `aria-label`：`安装为应用` / `Install app` |
+| 「下载客户端」链接 | `display:none` | `aria-label`：`下载客户端` / `Download desktop app` |
+| 「操作指南」按钮 | `display:none` | `aria-label`：`操作指南` / `Help` |
+| 标题旁红色 NEW 更新角标 | `display:none` | `header button[title^="新版本"]` / `title^="New version"` + 兜底 `header h1 > button[class*="bg-red-500"]` |
 | 标题「GPT Image Playground」的链接 | 去掉 `href`/`target`/`rel`，加 `pointer-events:none` | `header h1 a`（href 含 github.com） |
-| 设置页「关于」标签 | 打 `data-dsh-gipg-about="1"` 后 `display:none` | MutationObserver 按文本 `关于` 匹配 |
+| 设置页「关于」标签 | 打 `data-dsh-gipg-about="1"` 后 `display:none` | MutationObserver 按文本 `关于` / `About` 匹配 |
 | 设置页版本徽标 | 文本改为插件版本，移除 `title` | `span.font-mono` 且文本匹配 `v\d+.\d+.\d+` |
+| 设置 → 习惯配置 →「更新」分组 | 整段 `display:none` | `h4` 文本 `更新` / `Updates`，给 `section` 打 `data-dsh-gipg-update-section` |
+| 设置 → API 配置 → 当前配置旁提示 | 注入红色链接 + logo（data URI） | 标签文本 `当前配置` / `Current configuration`，指向 `https://api.toolify-ai.com/register?channel=c_surlfqwm` |
 
+> **v0.10 起上游支持中英文界面**（v0.10.0 引入），所有按文本 / aria-label 匹配的规则都有中英两套。新增语言或上游改文案时，同步更新 `lib/client.js` 里的 `ABOUT_LABELS` / `UPDATE_SECTION_LABELS` / `CURRENT_PROFILE_LABELS` 与 `FRAME_TRIM`。
+>
+> **v0.10 起入口文件从 `assets/index-*.js` 改为 `assets/main-*.js`**：`tools/compare-build.mjs` 已改为从 `index.html` 的 `<script type="module" src>` 读取入口，不再假定文件名。
+>
 > 观察器会随 React 重渲染重复执行；所有匹配都写成「幂等」形式，不会死循环。
 
 ## 四、插件自身新增的东西
