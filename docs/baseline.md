@@ -1,4 +1,4 @@
-# 基线：插件 0.2.15 / 上游 v0.10.9
+# 基线：插件 0.2.16 / 上游 v0.10.9
 
 下次升级请**从这个版本继续**，不要回到 0.2.x 之前的手写 UI 版本。
 本文件是维护记录，不在 npm 包内（`files` 只收 `docs/**/*.png`）。
@@ -22,12 +22,12 @@
 
 | 项 | 值 |
 |---|---|
-| 插件版本 | `0.2.15` |
+| 插件版本 | `0.2.16` |
 | 内嵌上游构建 | **v0.10.9**（GitHub Pages 官方构建，`vendor-app/sw.js` 里 `CACHE_NAME = gpt-image-playground-v0.10.9`） |
 | `vendor-app` | 82 个文件 / 4.31 MB |
-| npm | `dsh-gpt-image-playground@0.2.15`（latest） |
+| npm | `dsh-gpt-image-playground@0.2.16`（latest） |
 | GitHub | 提交 `f2af27e`，Release `v0.2.7` |
-| 市场目录 | `dsh-plugin-catalog@2026.1105.15517` 收录，版本 `0.2.15`，分类 `vision` |
+| 市场目录 | 已收录，分类 `vision`（目录每日重建自动取 npm latest） |
 
 ## 二、对上游构建做的文件级改动（只有 3 条）
 
@@ -59,6 +59,37 @@
 > **v0.10 起入口文件从 `assets/index-*.js` 改为 `assets/main-*.js`**：`tools/compare-build.mjs` 已改为从 `index.html` 的 `<script type="module" src>` 读取入口，不再假定文件名。
 >
 > 观察器会随 React 重渲染重复执行；所有匹配都写成「幂等」形式，不会死循环。
+
+### ToolifyAi 预置配置（0.2.16 起，宿主侧运行时注入）
+
+上游把预置配置（默认 / APIMart / 摸鱼 AI / JuCodex / MaruCode / Sublyx，另带
+custom-apimart 自定义服务商）以 `embedded-config:` base64 JSON 内嵌在 App chunk 里。
+**不改 vendor-app 文件**，由 `lib/index.js` 在托管时改写：
+
+- `assets/App-*.js`：重写 `embedded-config:` blob，**只保留两个预置**——
+  `TOOLIFY_PRESET`（id `toolifyai`，OpenAI 兼容接口，`https://api.toolify-ai.com/v1`，
+  Images API，模型 `gpt-image-2.5-sunburst`，API Key 留空）排第一，后接上游的「默认」；
+  `customProviders` 清空（APIMart 专属服务商一并去掉）。
+- **不可删除**：把上游锁定标志 `function wi(){return(hP||Tw)&&to.length>0}` 替换为
+  `function wi(){return to.length>0}`，即启用上游自带的预置锁：
+  - 列表里的删除按钮置灰并提示「预置配置不可删除」；
+  - 数据层 `DW()` 拒绝删除；
+  - `Tu()` / `bh()` 会把被删的预置补回；
+  - 云同步忽略对预置配置的删除。
+  若上游某次改版后这个函数签名变了，托管代码会 `console.warn` 提示，
+  此时需要重新定位（`tools/verify-preset.mjs` 的锁检查会失败）。
+- `index.html`：在 `<script type="module">` 前注入启动脚本，处理已有用户的
+  localStorage `gpt-image-playground`：
+  - 移除 `apimart / moyuu-ai / jucodex / marucode / sublyx` 这五个预置
+    （**用户自建的配置保留**）；
+  - ToolifyAi 与「默认」放最前（缺失就补上），并从 `dismissedPresetProfileIds`
+    里去掉这两个 id，使预置始终存在；
+  - 清理 `previousPresetConfig` 与 `customProviders` 里残留的 `custom-apimart`；
+  - 当前选中的配置若被移除，回退到「默认」。
+  - 上游合并逻辑会把「新预置」追加到末尾，所以已有用户必须靠启动脚本才能排第一。
+
+回归：`node tools/verify-preset.mjs`（全新只有两个 / 字段 / 删除按钮锁定 /
+已有用户清理且保留自建配置 / 从存储删除后刷新恢复）。
 
 ## 四、插件自身新增的东西
 

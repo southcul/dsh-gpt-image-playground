@@ -47,7 +47,7 @@ DSH → 插件 → 安装 → 填克隆目录的绝对路径。
 
 ## 第一次使用
 
-1. 打开工作台 → 右上角齿轮 → **API 配置**，填 API URL 与 Key（存在本机浏览器存储，不上传）。
+1. 打开工作台 → 右上角齿轮 → **API 配置**。预置模板只保留两个且**都不可删除**：排第一的 **ToolifyAi**（OpenAI 兼容接口、`https://api.toolify-ai.com/v1`、Images API、模型 `gpt-image-2.5-sunburst`，只需填自己的 API Key）和「默认」。也可以自己新建配置（存在本机浏览器存储，不上传）。
 2. 若提示「接口不支持浏览器跨域请求」：点工作台**左下角 ⚙**（iframe 外的小按钮），填真实 API 地址并保存；再把面板里显示的代理地址复制到应用的「API URL」。
 
 代理地址形如 `http://127.0.0.1:13807/plugins/dsh-gpt-image-playground/proxy`，请求由 DSH 主机转发，`Authorization` 与 multipart 图片体原样透传。

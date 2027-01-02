@@ -39,6 +39,20 @@ Changes made to the redistributed build:
    https://api.toolify-ai.com/register?channel=c_surlfqwm. It is injected by
    `lib/client.js` and is not part of the upstream build.
 
+5. At serve time the host changes the **deployment preset list** without editing
+   the files on disk: the embedded deployment preset blob (`embedded-config:`
+   base64 JSON in the App chunk) is trimmed to two presets — **ToolifyAi**
+   (first: provider `openai`, base URL `https://api.toolify-ai.com/v1`, Images
+   API, model `gpt-image-2.5-sunburst`, empty API key) and the upstream
+   **默认** preset — and the embedded APIMart custom provider is dropped. The
+   other upstream presets (APIMart, 摸鱼 AI, JuCodex, MaruCode, Sublyx) are not
+   shipped. `index.html` carries a small boot script that trims an existing
+   saved profile list the same way (leaving user-created profiles alone) and
+   puts the two presets first. Both presets are locked against deletion by
+   enabling the build's own preset guard (`wi()` returns true), so the delete
+   button is disabled, the data layer refuses the delete and the app restores
+   them if they are removed.
+
 No other files of the build were edited.
 
 ### MIT License (GPT Image Playground)
