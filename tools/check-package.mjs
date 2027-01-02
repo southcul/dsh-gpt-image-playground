@@ -6,6 +6,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { PRESET_LOCK_PATTERN, PRESET_LOCK_PATCHED, patchVendorText } from '../lib/index.js'
 
 const root = join(import.meta.dirname, '..')
 const strict = process.argv.includes('--strict')
@@ -67,6 +68,52 @@ const walk = (directory) => {
 walk(join(root, 'vendor-app'))
 if (vendorFiles < 20) fail(`vendor-app 只有 ${vendorFiles} 个文件，疑似没抓全`)
 if (vendorBytes < 1_000_000) fail(`vendor-app 只有 ${(vendorBytes / 1024).toFixed(0)} KB，疑似没抓全`)
+
+// --- preset injection compatibility ---------------------------------------
+// lib/index.js rewrites the upstream App chunk at serve time to ship exactly two
+// presets (ToolifyAi + 默认) and to enable upstream's own preset-deletion lock.
+// These anchors are upstream-minified internals: after every vendor refresh the
+// gate below proves they still match, so an upstream refactor can never make
+// the presets silently revert or become deletable.
+try {
+  const assetsDir = join(root, 'vendor-app', 'assets')
+  const chunks = readdirSync(assetsDir).filter((name) => name.endsWith('.js'))
+  const appChunk = chunks.map((name) => readFileSync(join(assetsDir, name), 'utf8')).find((text) => text.includes('embedded-config:'))
+  if (!appChunk) {
+    fail('vendor-app 里找不到 embedded-config: 预置配置（上游改版？）→ 更新 lib/index.js 的预置注入')
+  } else {
+    if (!appChunk.includes(PRESET_LOCK_PATTERN)) {
+      fail(`预置锁定锚点未匹配（上游改版？）→ 更新 lib/index.js 的 PRESET_LOCK_PATTERN（期望包含 ${PRESET_LOCK_PATTERN.slice(0, 60)}…）`)
+    }
+    const patched = patchVendorText(appChunk)
+    if (patched === appChunk) fail('预置注入未生效：embedded-config blob 没被改写（上游改版？）→ 更新 lib/index.js')
+    if (!patched.includes(PRESET_LOCK_PATCHED)) fail('预置锁定未生效（上游改版？）→ 更新 lib/index.js 的 PRESET_LOCK_PATCHED')
+    let sawProfiles = false
+    for (const match of patched.matchAll(/embedded-config:([A-Za-z0-9+/=]{200,})/g)) {
+      let config
+      try {
+        config = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'))
+      } catch {
+        fail('embedded-config blob 解码失败（上游改版？）')
+        continue
+      }
+      if (!config || !Array.isArray(config.profiles)) continue
+      sawProfiles = true
+      const ids = config.profiles.map((profile) => profile && profile.id)
+      const toolify = config.profiles[0] ?? {}
+      if (ids.length !== 2 || ids[0] !== 'toolifyai') {
+        fail(`注入后的预置列表不是 ToolifyAi + 默认：${JSON.stringify(ids)}`)
+      }
+      if (toolify.name !== 'ToolifyAi' || toolify.provider !== 'openai' || toolify.baseUrl !== 'https://api.toolify-ai.com/v1' || toolify.model !== 'gpt-image-2.5-sunburst' || toolify.apiMode !== 'images' || toolify.apiKey) {
+        fail('ToolifyAi 预置字段与约定不一致')
+      }
+      if ((config.customProviders ?? []).length !== 0) fail('预置注入后仍带有自定义服务商（APIMart 之类）')
+    }
+    if (!sawProfiles) fail('预置注入后在 App chunk 里解析不到 profiles（上游改版？）')
+  }
+} catch (error) {
+  fail(`预置注入检查异常：${error instanceof Error ? error.message : String(error)}`)
+}
 
 // --- nothing embarrassing ships ------------------------------------------
 // `.npmrc` on disk is expected (it carries the publish token); what must never

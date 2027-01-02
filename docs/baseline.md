@@ -147,9 +147,13 @@ $env:PATH = "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies
 3. **恢复数据**：`announcements.json` 写 `[]`；删除 `HarmonyOS_Sans_SC_Regular/Medium/Bold-*.ttf` 与 `MapleMono-NF-CN-Regular-*.woff2`
 4. **回归**：
    - `node tools/verify-build.mjs` — 三个按钮 / 关于 / 版本徽标 / 字体请求
+   - `node tools/verify-i18n.mjs` — 英文界面同样的裁剪与提示
+   - `node tools/verify-habits.mjs` — 习惯配置「更新」分组隐藏
+   - `node tools/verify-preset.mjs` — ToolifyAi + 默认两个预置、排第一、**不可删除**、旧数据清理
    - `node tools/probe-update.mjs --url http://127.0.0.1:4518/` — NEW 角标仍隐藏
    - `node tools/e2e-app.mjs` — 真实出图
    - 若选择器失效（上游改版），改 `lib/client.js` 的 `FRAME_TRIM` 与 `apply()`
+   - 预置注入/锁定的锚点（`embedded-config:` blob、`function wi(){...}`）在**发布前校验 `check-package.mjs` 里会被检查**：上游改版导致锚点失配时 `check-package` 直接 FAIL，提醒更新 `lib/index.js` 的 `PRESET_LOCK_PATTERN` 或注入逻辑，不会悄悄失效。
 5. **改版本**：`package.json` 的 `version` +0.0.1、`dsh.upstream.version`、`README`/`THIRD-PARTY-NOTICES.md`/`release.yml` 文案、`market/promo.zh.md`
 6. **发布**：
    ```powershell
@@ -164,7 +168,8 @@ $env:PATH = "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies
 
 ## 七、不要做的事
 
-- **不要改 `vendor-app/` 里的 js/css**：下次 vendor 会整体覆盖，改动会丢。所有界面调整放 `lib/client.js`。
+- **不要改 `vendor-app/` 里的 js/css**：下次 vendor 会整体覆盖，改动会丢。所有界面调整放 `lib/client.js`，预置注入与预置锁定放 `lib/index.js`（托管时改写，不落盘）。
+- **不要绕过 `check-package.mjs` 发布**：它会检查上游 bundle 里预置注入与锁定锚点是否仍然匹配；上游改版后若 FAIL，先更新 `lib/index.js` 再发。
 - **不要把版本号写进市场条目**：`market/southcul__dsh-gpt-image-playground.yml` 不含版本，目录从 npm 自动取。
 - **不要提交** `.npmrc`、`dist/`、`npm-pack/`、`preview/.data/`（`.gitignore` 已覆盖）。
 - **不要写 `engines.dsh`**：写了会被市场判定为版本受限。
